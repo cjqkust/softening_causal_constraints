@@ -39,8 +39,11 @@ def compute_interaction_loss_term(model, X_true, means_dict, F_xi, i, j):
 
     # Bias-correction term to cancel sigmoid's non-zero mean.
     X_inotij = X_true.clone()
+
+    # 通过把特征替换为均值来模拟干预
     X_inotij[:, i] = means_dict[str(i)]
     X_inotij[:, j] = means_dict[str(j)]
+
     F_xinotij = torch.sigmoid(model(X_inotij))
 
     H2j = torch.sum((F_xi - F_xij - F_xinotj + F_xinotij) ** 2) / (
@@ -93,6 +96,8 @@ class maskNNTrainer:
         """`dag_edges` is a list of feature-index groups that share a common
         cause; the spurious-interaction penalty is applied to pairs that span
         different groups.
+        用特征替换和交互掩码来约束神经网络的因果行为
+        以特征干预构造交互项，并用交互loss软约束神经网络
         """
         params_default = {
             "layers": [32, 16, 8],
